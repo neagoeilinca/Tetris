@@ -1,8 +1,8 @@
 #pragma once
 
+#include "IAuthenticationService.h"
+#include <memory>
 #include <string>
-
-#include "PlayerManager.h"
 
 class RegisterView
 {
@@ -10,15 +10,16 @@ private:
     std::string username;
     std::string password;
     std::string confirmPassword;
-    std::string message;
-    int inputField = 0;  // 0 = username, 1 = password, 2 = confirm password
-    PlayerManager& playerManager;
+    std::string errorMessage;
+    std::string successMessage;
+    int inputStep = 0;  // 0 = username, 1 = password, 2 = confirm
+    IAuthenticationService& authService;
 
 public:
-    explicit RegisterView(PlayerManager& pm);
+    explicit RegisterView(IAuthenticationService& auth);
 
     void reset();
     void handleInput();
-    bool attemptRegister();
+    void attemptRegister();
     void draw() const;
 };

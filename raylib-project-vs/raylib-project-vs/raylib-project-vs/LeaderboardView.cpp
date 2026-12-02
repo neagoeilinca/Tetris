@@ -3,14 +3,15 @@
 #include "LeaderboardView.h"
 #include "UIConstants.h"
 
-LeaderboardView::LeaderboardView(PlayerManager& pm) : playerManager(pm)
+LeaderboardView::LeaderboardView(ILeaderboardService& service)
+    : leaderboardService(service)
 {
     loadLeaderboard();
 }
 
 void LeaderboardView::loadLeaderboard()
 {
-    leaderboard = playerManager.getTopPlayers(10);  // Top 10 players
+    leaderboard = leaderboardService.getTopPlayers(10);  // Top 10 players
 }
 
 void LeaderboardView::refresh()
@@ -60,20 +61,6 @@ void LeaderboardView::draw() const
             // High score
             std::string score = std::to_string(leaderboard[i].second);
             DrawText(score.c_str(), 550, yPos, 24, YELLOW);
-
-            // Medal for top 3
-            if (i == 0)
-            {
-                DrawText("🥇", 50, yPos, 28, GOLD);
-            }
-            else if (i == 1)
-            {
-                DrawText("🥈", 50, yPos, 28, LIGHTGRAY);
-            }
-            else if (i == 2)
-            {
-                DrawText("🥉", 50, yPos, 28, Color{ 205, 127, 50, 255 });
-            }
         }
     }
 

@@ -56,5 +56,8 @@
     <ClInclude Include="TetrisView.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\Logic\EAppState.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

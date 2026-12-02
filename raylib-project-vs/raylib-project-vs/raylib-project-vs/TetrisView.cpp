@@ -10,10 +10,13 @@
 TetrisView::TetrisView(IGameController& gameController)
     : controller(gameController)
 {
+    int rows = controller.getRowCount();
+    int cols = controller.getColumnCount();
+    cachedBoard.resize(rows, std::vector<EPieceType>(cols, EMPTY));
+
     randomizePalette();
     controller.registerObserver(this);
 }
-
 TetrisView::~TetrisView()
 {
     controller.unregisterObserver(this);
@@ -29,6 +32,7 @@ Color TetrisView::getColor(EPieceType type) const
     return BLANK;
 }
 
+
 void TetrisView::randomizePalette()
 {
     static std::mt19937 rng(std::random_device{}());
@@ -42,7 +46,19 @@ void TetrisView::onGameStatusChanged(EGameStatus newStatus)
     status = newStatus;
 }
 
-void TetrisView::onBoardChanged() {}
+void TetrisView::onBoardChanged()
+{
+    const int rows = controller.getRowCount();
+    const int cols = controller.getColumnCount();
+
+    for (int row = 0; row < rows; row++)
+    {
+        for (int col = 0; col < cols; col++)
+        {
+            cachedBoard[row][col] = controller.getCellType(row, col);
+        }
+    }
+}
 
 void TetrisView::onScoreChanged(int newScore)
 {
@@ -144,8 +160,8 @@ void TetrisView::draw() const
 
 void TetrisView::drawBoard() const
 {
-    const int rows = controller.getRowCount();
-    const int cols = controller.getColumnCount();
+    const int rows = static_cast<int>(cachedBoard.size());
+    const int cols = rows > 0 ? static_cast<int>(cachedBoard[0].size()) : 0;
 
     DrawRectangle(BOARD_OFFSET_X, BOARD_OFFSET_Y,
         cols * CELL_SIZE, rows * CELL_SIZE,
@@ -158,7 +174,7 @@ void TetrisView::drawBoard() const
             int x = BOARD_OFFSET_X + col * CELL_SIZE;
             int y = BOARD_OFFSET_Y + row * CELL_SIZE;
 
-            EPieceType cell = controller.getCellType(row, col);
+            EPieceType cell = cachedBoard[row][col];
 
             if (cell != EMPTY)
             {

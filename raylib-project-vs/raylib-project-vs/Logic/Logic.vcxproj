@@ -152,15 +152,16 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="Board.h" />
-    <ClInclude Include="EAppState.h" />
     <ClInclude Include="EDirection.h" />
     <ClInclude Include="EGameStatus.h" />
     <ClInclude Include="EPieceType.h" />
     <ClInclude Include="framework.h" />
     <ClInclude Include="Game.h" />
+    <ClInclude Include="IAuthenticationService.h" />
     <ClInclude Include="IGameController.h" />
     <ClInclude Include="IGameListener.h" />
     <ClInclude Include="IPieceTypeGenerator.h" />
+    <ClInclude Include="IPlayerRepository.h" />
     <ClInclude Include="pch.h" />
     <ClInclude Include="Piece.h" />
     <ClInclude Include="Player.h" />
@@ -182,6 +183,7 @@
     <ClCompile Include="RandomPieceTypeGenerator.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="ILeaderboardService.h" />
     <None Include="packages.config" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

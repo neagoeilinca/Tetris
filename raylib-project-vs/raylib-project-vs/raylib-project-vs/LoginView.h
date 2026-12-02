@@ -1,21 +1,22 @@
 #pragma once
 
+#include "IAuthenticationService.h"
+#include "Player.h"
 #include <memory>
 #include <string>
-
-#include "PlayerManager.h"
 
 class LoginView
 {
 private:
+    IAuthenticationService& authService;
     std::string username;
     std::string password;
     std::string errorMessage;
-    bool inputUsername = true;
-    PlayerManager& playerManager;
+    int inputStep = 0;
+    bool loginSubmitted = false;
 
 public:
-    explicit LoginView(PlayerManager& pm);
+    explicit LoginView(IAuthenticationService& auth);
 
     void reset();
     void handleInput();

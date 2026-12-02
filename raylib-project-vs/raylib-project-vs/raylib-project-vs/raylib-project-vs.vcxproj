@@ -157,6 +157,7 @@ dir "$(ProjectDir)..\lib"</Command>
     <None Include="packages.config" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="..\Logic\EAppState.h" />
     <ClInclude Include="LeaderboardView.h" />
     <ClInclude Include="LoginView.h" />
     <ClInclude Include="RegisterView.h" />

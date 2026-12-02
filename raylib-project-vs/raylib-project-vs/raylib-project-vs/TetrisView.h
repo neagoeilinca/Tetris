@@ -6,6 +6,7 @@
 #include "IGameListener.h"
 
 #include <array>
+#include <vector>
 
 // Game UI (board + side panel + overlays). Observer of the game logic.
 class TetrisView : public IGameListener
@@ -26,7 +27,8 @@ private:
     void drawBoard() const;
     void drawSidePanel() const;
     void drawOverlay(const char* title, const char* subtitle) const;
-
+    
+    std::vector<std::vector<EPieceType>> cachedBoard;
 public:
     explicit TetrisView(IGameController& gameController);
     ~TetrisView() override;
@@ -39,4 +41,6 @@ public:
     void handleInput();
     void update(float deltaTime);
     void draw() const;
+
+    EGameStatus getStatus() const { return status; }
 };

@@ -24,6 +24,7 @@ int main()
     std::shared_ptr<Player> currentPlayer;
     std::unique_ptr<Game> game;
     std::unique_ptr<TetrisView> view;
+    bool scoreSaved = false;
 
     StartPage startPage;
     LoginView loginView(playerManager);
@@ -56,17 +57,17 @@ int main()
             }
 
             startPage.draw();
-        }
-        else if (appState == EAppState::LOGIN)
+        }else if (appState == EAppState::LOGIN)
         {
             loginView.handleInput();
-            currentPlayer = loginView.attemptLogin();
+            currentPlayer = loginView.attemptLogin(); // <--- AICI era getLoggedInPlayer()
 
             if (currentPlayer)
             {
                 game = std::make_unique<Game>(currentPlayer);
                 view = std::make_unique<TetrisView>(*game);
                 game->startNewGame();
+                scoreSaved = false;
                 appState = EAppState::GAME;
             }
 
@@ -80,7 +81,6 @@ int main()
         else if (appState == EAppState::REGISTER)
         {
             registerView.handleInput();
-            registerView.attemptRegister();
 
             if (IsKeyPressed(KEY_ESCAPE))
             {
@@ -100,11 +100,23 @@ int main()
         }
         else if (appState == EAppState::GAME)
         {
-            if (IsKeyPressed(KEY_N))
+            view->handleInput();
+            view->update(GetFrameTime());
+            view->draw();
+
+            if (view->getStatus() == EGameStatus::GAME_OVER)
             {
-                playerManager.savePlayer(currentPlayer);
-                view->handleInput();
+                if (!scoreSaved)
+                {
+                    playerManager.save(currentPlayer);
+                    scoreSaved = true;
+                }
             }
+            else
+            {
+                scoreSaved = false;
+            }
+
             if (IsKeyPressed(KEY_L))
             {
                 leaderboardView.refresh();
@@ -113,25 +125,19 @@ int main()
 
             if (IsKeyPressed(KEY_ESCAPE))
             {
-                playerManager.savePlayer(currentPlayer);
-
+                playerManager.save(currentPlayer);
                 appState = EAppState::START_PAGE;
                 view.reset();
                 game.reset();
                 currentPlayer.reset();
-            }
-            else
-            {
-                view->handleInput();
-                view->update(GetFrameTime());
-                view->draw();
+                scoreSaved = false;
             }
         }
     }
 
     if (currentPlayer)
     {
-        playerManager.savePlayer(currentPlayer);
+        playerManager.save(currentPlayer);
     }
 
     CloseWindow();

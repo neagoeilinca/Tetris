@@ -1,90 +1,95 @@
 #include "raylib.h"
-
 #include "RegisterView.h"
 #include "UIConstants.h"
 
-RegisterView::RegisterView(PlayerManager& pm) : playerManager(pm) {}
+RegisterView::RegisterView(IAuthenticationService& auth)
+    : authService(auth)
+{
+}
 
 void RegisterView::reset()
 {
     username.clear();
     password.clear();
     confirmPassword.clear();
-    message.clear();
-    inputField = 0;
+    errorMessage.clear();
+    successMessage.clear();
+    inputStep = 0;
 }
 
 void RegisterView::handleInput()
 {
-    if (IsKeyPressed(KEY_TAB))
-    {
-        inputField = (inputField + 1) % 3;
-    }
-
     int key = GetCharPressed();
     while (key > 0)
     {
-        if (inputField == 0 && username.length() < 20)
+        if ((key >= 32) && (key <= 125))
         {
-            username += static_cast<char>(key);
-        }
-        else if (inputField == 1 && password.length() < 20)
-        {
-            password += static_cast<char>(key);
-        }
-        else if (inputField == 2 && confirmPassword.length() < 20)
-        {
-            confirmPassword += static_cast<char>(key);
+            if (inputStep == 0)
+                username += static_cast<char>(key);
+            else if (inputStep == 1)
+                password += static_cast<char>(key);
+            else if (inputStep == 2)
+                confirmPassword += static_cast<char>(key);
         }
         key = GetCharPressed();
     }
 
     if (IsKeyPressed(KEY_BACKSPACE))
     {
-        if (inputField == 0 && !username.empty())
-        {
+        if (inputStep == 0 && !username.empty())
             username.pop_back();
-        }
-        else if (inputField == 1 && !password.empty())
-        {
+        else if (inputStep == 1 && !password.empty())
             password.pop_back();
-        }
-        else if (inputField == 2 && !confirmPassword.empty())
-        {
+        else if (inputStep == 2 && !confirmPassword.empty())
             confirmPassword.pop_back();
-        }
+    }
+
+    if (IsKeyPressed(KEY_ENTER))
+    {
+        if (inputStep < 2)
+            inputStep++;
+        else
+            attemptRegister();
     }
 }
 
-bool RegisterView::attemptRegister()
+void RegisterView::attemptRegister()
 {
-    if (IsKeyPressed(KEY_ENTER))
+    errorMessage.clear();
+    successMessage.clear();
+
+    if (username.empty() || password.empty())
     {
-        if (username.empty() || password.empty())
-        {
-            message = "Username and password cannot be empty";
-            return false;
-        }
-
-        if (password != confirmPassword)
-        {
-            message = "Passwords do not match";
-            return false;
-        }
-
-        if (playerManager.registerPlayer(username, password))
-        {
-            message = "Registration successful! Press ESC to go back";
-            return true;
-        }
-        else
-        {
-            message = "Username already exists";
-            return false;
-        }
+        errorMessage = "Username and password cannot be empty!";
+        inputStep = 0;
+        return;
     }
 
-    return false;
+    if (password != confirmPassword)
+    {
+        errorMessage = "Passwords do not match!";
+        password.clear();
+        confirmPassword.clear();
+        inputStep = 1;
+        return;
+    }
+
+    if (authService.registerPlayer(username, password))
+    {
+        username.clear();
+        password.clear();
+        confirmPassword.clear();
+        inputStep = 0;
+        successMessage = "Registration successful! Press ESC to login.";
+    }
+    else
+    {
+        errorMessage = "Username already exists!";
+        username.clear();
+        password.clear();
+        confirmPassword.clear();
+        inputStep = 0;
+    }
 }
 
 void RegisterView::draw() const
@@ -95,40 +100,54 @@ void RegisterView::draw() const
     int centerX = SCREEN_WIDTH / 2;
     int centerY = SCREEN_HEIGHT / 2;
 
-    DrawText("CREATE ACCOUNT", centerX - 180, centerY - 120, 40, RAYWHITE);
+    DrawText("REGISTER", centerX - 90, centerY - 120, 40, RAYWHITE);
 
-    // Username field
-    Color usernameBg = inputField == 0 ? Color{ 60, 60, 100, 255 } : Color{ 40, 40, 60, 255 };
-    DrawRectangle(centerX - 150, centerY - 50, 300, 40, usernameBg);
-    DrawRectangleLines(centerX - 150, centerY - 50, 300, 40, RAYWHITE);
-    DrawText("Username:", centerX - 150, centerY - 85, 20, LIGHTGRAY);
-    DrawText(username.c_str(), centerX - 140, centerY - 40, 20, RAYWHITE);
-
-    // Password field
-    Color passwordBg = inputField == 1 ? Color{ 60, 60, 100, 255 } : Color{ 40, 40, 60, 255 };
-    DrawRectangle(centerX - 150, centerY + 10, 300, 40, passwordBg);
-    DrawRectangleLines(centerX - 150, centerY + 10, 300, 40, RAYWHITE);
-    DrawText("Password:", centerX - 150, centerY - 20, 20, LIGHTGRAY);
-    std::string maskedPassword(password.length(), '*');
-    DrawText(maskedPassword.c_str(), centerX - 140, centerY + 20, 20, RAYWHITE);
-
-    // Confirm Password field
-    Color confirmBg = inputField == 2 ? Color{ 60, 60, 100, 255 } : Color{ 40, 40, 60, 255 };
-    DrawRectangle(centerX - 150, centerY + 70, 300, 40, confirmBg);
-    DrawRectangleLines(centerX - 150, centerY + 70, 300, 40, RAYWHITE);
-    DrawText("Confirm Pwd:", centerX - 150, centerY + 35, 20, LIGHTGRAY);
-    std::string maskedConfirm(confirmPassword.length(), '*');
-    DrawText(maskedConfirm.c_str(), centerX - 140, centerY + 80, 20, RAYWHITE);
-
-    // Message
-    Color msgColor = message.find("successful") != std::string::npos ? GREEN : RED;
-    if (!message.empty())
+    // Username input
+    DrawText("Username:", centerX - 150, centerY - 60, 20, LIGHTGRAY);
+    Color usernameBoxColor = inputStep == 0 ? Color{ 100, 100, 150, 255 } : Color{ 50, 50, 70, 255 };
+    DrawRectangle(centerX - 150, centerY - 30, 300, 40, usernameBoxColor);
+    DrawRectangleLines(centerX - 150, centerY - 30, 300, 40, RAYWHITE);
+    DrawText(username.c_str(), centerX - 140, centerY - 22, 20, YELLOW);
+    if (inputStep == 0 && static_cast<int>(GetTime() * 2) % 2 == 0)
     {
-        DrawText(message.c_str(), centerX - 200, centerY + 130, 16, msgColor);
+        DrawText("_", centerX - 140 + MeasureText(username.c_str(), 20), centerY - 22, 20, YELLOW);
     }
 
-    DrawText("Press ENTER to register | TAB to switch field | ESC to go back",
-        centerX - 300, centerY + 170, 16, LIGHTGRAY);
+    // Password input
+    DrawText("Password:", centerX - 150, centerY + 20, 20, LIGHTGRAY);
+    Color passwordBoxColor = inputStep == 1 ? Color{ 100, 100, 150, 255 } : Color{ 50, 50, 70, 255 };
+    DrawRectangle(centerX - 150, centerY + 50, 300, 40, passwordBoxColor);
+    DrawRectangleLines(centerX - 150, centerY + 50, 300, 40, RAYWHITE);
+    std::string maskedPassword(password.length(), '*');
+    DrawText(maskedPassword.c_str(), centerX - 140, centerY + 58, 20, YELLOW);
+    if (inputStep == 1 && static_cast<int>(GetTime() * 2) % 2 == 0)
+    {
+        DrawText("_", centerX - 140 + MeasureText(maskedPassword.c_str(), 20), centerY + 58, 20, YELLOW);
+    }
+
+    // Confirm Password input
+    DrawText("Confirm Password:", centerX - 150, centerY + 100, 20, LIGHTGRAY);
+    Color confirmBoxColor = inputStep == 2 ? Color{ 100, 100, 150, 255 } : Color{ 50, 50, 70, 255 };
+    DrawRectangle(centerX - 150, centerY + 130, 300, 40, confirmBoxColor);
+    DrawRectangleLines(centerX - 150, centerY + 130, 300, 40, RAYWHITE);
+    std::string maskedConfirm(confirmPassword.length(), '*');
+    DrawText(maskedConfirm.c_str(), centerX - 140, centerY + 138, 20, YELLOW);
+    if (inputStep == 2 && static_cast<int>(GetTime() * 2) % 2 == 0)
+    {
+        DrawText("_", centerX - 140 + MeasureText(maskedConfirm.c_str(), 20), centerY + 138, 20, YELLOW);
+    }
+
+    if (!errorMessage.empty())
+    {
+        DrawText(errorMessage.c_str(), centerX - 150, centerY + 190, 20, RED);
+    }
+
+    if (!successMessage.empty())
+    {
+        DrawText(successMessage.c_str(), centerX - 150, centerY + 190, 20, GREEN);
+    }
+
+    DrawText("Press ENTER to continue | Press ESC to go back", centerX - 220, centerY + 240, 18, LIGHTGRAY);
 
     EndDrawing();
 }

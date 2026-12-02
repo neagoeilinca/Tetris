@@ -2,6 +2,7 @@
 #include "PlayerManager.h"
 #include <fstream>
 #include <iostream>
+#include <algorithm>
 
 PlayerManager::PlayerManager(const std::string& filePath)
     : playersFilePath(filePath)
@@ -47,11 +48,11 @@ bool PlayerManager::registerPlayer(const std::string& name, const std::string& p
     return true;
 }
 
-void PlayerManager::savePlayer(const std::shared_ptr<Player>& player)
+void PlayerManager::save(std::shared_ptr<Player> player)
 {
     if (player)
     {
-        std::cout << "\n=== savePlayer() called ===" << std::endl;
+        std::cout << "\n=== save() called ===" << std::endl;
         std::cout << "Player: " << player->getName() << std::endl;
         std::cout << "High Score before save: " << player->getHighScore() << std::endl;
 

@@ -57,7 +57,10 @@
     <ClInclude Include="PLayerManager.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="EAppState.h">
+    <ClInclude Include="IPlayerRepository.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="IAuthenticationService.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
@@ -86,5 +89,8 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
+    <None Include="ILeaderboardService.h">
+      <Filter>Header Files</Filter>
+    </None>
   </ItemGroup>
 </Project>
