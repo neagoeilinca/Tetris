@@ -145,9 +145,13 @@
   <ItemGroup>
     <ClCompile Include="BoardTests.cpp" />
     <ClCompile Include="GameObserverTests.cpp" />
+    <ClCompile Include="GamePlayerTests.cpp" />
     <ClCompile Include="GameTests.cpp" />
+    <ClCompile Include="IntegrationTests.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="PieceTests.cpp" />
+    <ClCompile Include="PlayerManagerTests.cpp" />
+    <ClCompile Include="PlayerTests.cpp" />
     <ClCompile Include="RandomPieceTypeGeneratorTests.cpp" />
   </ItemGroup>
   <ItemGroup>

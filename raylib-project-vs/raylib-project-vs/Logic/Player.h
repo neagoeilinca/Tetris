@@ -14,8 +14,8 @@ public:
 	Player();
 	explicit Player(const std::string& playerName, const std::string& playerPassword);
 
-	std::string getName();
-	int getHighScore();
+	std::string getName() const;
+	int getHighScore() const;
 
 	void setHighScore(int score);
 	void setName(const std::string& newName);

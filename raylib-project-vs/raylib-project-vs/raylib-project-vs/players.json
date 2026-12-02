@@ -1,11 +1,16 @@
 {
+    "mihaita": {
+        "highScore": 200,
+        "name": "mihaita",
+        "password": "mihaita123"
+    },
     "player": {
         "highScore": 0,
         "name": "player",
         "password": "player1234"
     },
     "viorica": {
-        "highScore": 100,
+        "highScore": 400,
         "name": "viorica",
         "password": "viorica1234"
     }

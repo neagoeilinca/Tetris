@@ -20,15 +20,14 @@ protected:
     // Exemplu: {I, O} => I, O, I, O, ...
     void createGameWithPieces(const std::vector<EPieceType>& pieces)
     {
-        pieceSequence = pieces;
-        nextPieceIndex = 0;
+        game = std::make_unique<Game>(createGenerator(pieces));
+    }
 
-        auto generator = std::make_unique<::testing::NiceMock<MockPieceTypeGenerator>>();
-
-        ON_CALL(*generator, nextPieceType())
-            .WillByDefault(::testing::Invoke([this]() { return takeNextPiece(); }));
-
-        game = std::make_unique<Game>(std::move(generator));
+    // Acelasi lucru, dar jocul este asociat unui jucator (pentru scorul maxim)
+    void createGameWithPlayerAndPieces(std::shared_ptr<Player> player,
+        const std::vector<EPieceType>& pieces)
+    {
+        game = std::make_unique<Game>(player, createGenerator(pieces));
     }
 
     void moveTimes(EDirection direction, int times)
@@ -116,6 +115,19 @@ protected:
 private:
     std::vector<EPieceType> pieceSequence;
     std::size_t nextPieceIndex = 0;
+
+    std::unique_ptr<IPieceTypeGenerator> createGenerator(const std::vector<EPieceType>& pieces)
+    {
+        pieceSequence = pieces;
+        nextPieceIndex = 0;
+
+        auto generator = std::make_unique<::testing::NiceMock<MockPieceTypeGenerator>>();
+
+        ON_CALL(*generator, nextPieceType())
+            .WillByDefault(::testing::Invoke([this]() { return takeNextPiece(); }));
+
+        return generator;
+    }
 
     EPieceType takeNextPiece()
     {

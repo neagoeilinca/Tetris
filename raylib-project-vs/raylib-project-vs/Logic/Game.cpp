@@ -51,7 +51,6 @@ void Game::startNewGame()
     status = RUNNING;
 
     spawnNewPiece();
-    notifyObservers();
 }
 
 void Game::spawnNewPiece()
@@ -76,22 +75,14 @@ void Game::lockCurrentPiece()
     updatePlayerHighScore();
 
     spawnNewPiece();
-    if (status == GAME_OVER)
-    {
-        updatePlayerHighScore();
-        notifyObservers();
-    }
 }
+
 void Game::updatePlayerHighScore()
 {
-    if (player)
+    if (player && score > player->getHighScore())
     {
-        if (score > player->getHighScore())
-        {
-            player->setHighScore(score);
-        }
+        player->setHighScore(score);
     }
-    
 }
 
 void Game::rotate()

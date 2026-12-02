@@ -11,12 +11,12 @@ Player::Player(const std::string& playerName, const std::string& playerPassword)
 {
 }
 
-std::string Player::getName()
+std::string Player::getName() const
 {
 	return name;
 }
 
-int Player::getHighScore()
+int Player::getHighScore() const 
 {
 	return highScore;
 }
