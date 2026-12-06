@@ -6,7 +6,7 @@
 class Board
 {
 private:
-    EPieceType grid[20][10];
+    std::array<std::array<EPieceType, 10>, 20> grid;
 
 public:
     Board();
@@ -19,5 +19,5 @@ public:
 
     int clearLines();
 
-    const EPieceType(&getGrid() const)[20][10];
+    const std::array<std::array<EPieceType, 10>, 20>& getGrid() const;
 };

@@ -122,7 +122,7 @@ int Board::clearLines()
     return clearedLines;
 }
 
-const EPieceType(&Board::getGrid() const)[20][10]
+const std::array<std::array<EPieceType, 10>, 20>& Board::getGrid() const
 {
     return grid;
 }
