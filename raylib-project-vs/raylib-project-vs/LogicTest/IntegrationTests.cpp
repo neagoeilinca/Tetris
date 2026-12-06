@@ -252,7 +252,7 @@ namespace
 
 TEST(RandomSessionTests, ManyRandomCommands_KeepTheGameConsistent)
 {
-    Game game; // generator aleatoriu real
+    Game game(nullptr, nullptr); // generator aleatoriu real
     RecordingListener listener;
     game.registerObserver(&listener);
     game.startNewGame();

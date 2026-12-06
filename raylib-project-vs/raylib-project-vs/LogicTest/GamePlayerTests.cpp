@@ -99,7 +99,7 @@ TEST_F(GamePlayerTest, NewGame_ResetsTheScoreButKeepsTheHighScore)
 
 TEST_F(GamePlayerTest, GameWithPlayerOnly_UsesRandomPieces)
 {
-    game = std::make_unique<Game>(player); // fara generator explicit
+    game = std::make_unique<Game>(player, nullptr); // fara generator explicit
 
     game->startNewGame();
 
@@ -109,7 +109,7 @@ TEST_F(GamePlayerTest, GameWithPlayerOnly_UsesRandomPieces)
 
 TEST_F(GamePlayerTest, NullGenerator_FallsBackToRandomPieces)
 {
-    game = std::make_unique<Game>(std::unique_ptr<IPieceTypeGenerator>());
+    game = std::make_unique<Game>(nullptr, std::unique_ptr<IPieceTypeGenerator>());
 
     game->startNewGame();
 

@@ -64,7 +64,7 @@ TEST_F(GameTest, StartNewGame_SpawnsPieceAtTopMiddle)
 
 TEST(GameWithRandomPiecesTest, StartNewGame_SpawnsAPieceMadeOfFourCells)
 {
-    Game realGame; // constructorul implicit foloseste generatorul aleatoriu
+    Game realGame(nullptr, nullptr); // constructorul implicit foloseste generatorul aleatoriu
 
     realGame.startNewGame();
 

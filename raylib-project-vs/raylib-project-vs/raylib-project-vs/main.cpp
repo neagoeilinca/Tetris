@@ -64,7 +64,7 @@ int main()
 
             if (currentPlayer)
             {
-                game = std::make_unique<Game>(currentPlayer);
+                game = std::make_unique<Game>(currentPlayer, nullptr);
                 view = std::make_unique<TetrisView>(*game);
                 game->startNewGame();
                 scoreSaved = false;

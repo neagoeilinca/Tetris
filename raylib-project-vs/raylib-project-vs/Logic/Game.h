@@ -5,12 +5,9 @@
 #include "Board.h"
 #include "Piece.h"
 #include "Player.h"
-#include <nlohmann/json.hpp>
 
 #include <list>
 #include <memory>
-
-using json = nlohmann::json;
 
 class Game : public IGameController
 {
@@ -37,11 +34,7 @@ private:
     void updatePlayerHighScore();
 
 public:
-    Game();
-
-    explicit Game(std::unique_ptr<IPieceTypeGenerator> generator);
-
-    explicit Game(std::shared_ptr<Player> playerPtr,
+    explicit Game(std::shared_ptr<Player> playerPtr = nullptr,
         std::unique_ptr<IPieceTypeGenerator> generator = nullptr);
 
     void startNewGame() override;

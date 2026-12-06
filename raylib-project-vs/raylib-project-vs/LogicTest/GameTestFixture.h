@@ -20,7 +20,7 @@ protected:
     // Exemplu: {I, O} => I, O, I, O, ...
     void createGameWithPieces(const std::vector<EPieceType>& pieces)
     {
-        game = std::make_unique<Game>(createGenerator(pieces));
+        game = std::make_unique<Game>(nullptr, createGenerator(pieces));
     }
 
     // Acelasi lucru, dar jocul este asociat unui jucator (pentru scorul maxim)

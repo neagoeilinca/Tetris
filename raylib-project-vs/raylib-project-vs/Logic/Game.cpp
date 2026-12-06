@@ -4,8 +4,6 @@
 
 #include <utility>
 
-namespace
-{
     // Punctaj in functie de numarul de linii eliminate simultan
     int calculateScore(int clearedLines)
     {
@@ -18,16 +16,7 @@ namespace
         default: return 0;
         }
     }
-}
 
-Game::Game()
-    : Game(std::make_unique<RandomPieceTypeGenerator>())
-{}
-
-Game::Game(std::unique_ptr<IPieceTypeGenerator> generator)
-    : Game(nullptr, std::move(generator))
-{
-}
 
 Game::Game(std::shared_ptr<Player> playerPtr, std::unique_ptr<IPieceTypeGenerator> generator)
     : pieceTypeGenerator(generator ? std::move(generator) 
