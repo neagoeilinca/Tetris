@@ -1,4 +1,9 @@
 {
+    "gigel": {
+        "highScore": 0,
+        "name": "gigel",
+        "password": "gigel1234"
+    },
     "mihaita": {
         "highScore": 400,
         "name": "mihaita",

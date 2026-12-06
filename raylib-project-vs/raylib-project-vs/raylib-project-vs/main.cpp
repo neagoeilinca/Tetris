@@ -16,11 +16,13 @@
 int main()
 {
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Tetris");
+    SetExitKey(KEY_NULL);
     SetTargetFPS(60);
 
     PlayerManager playerManager("players.json");
 
     EAppState appState = EAppState::START_PAGE;
+    EAppState leaderboardReturnState = EAppState::START_PAGE;  // NOU: ecranul la care ne intoarcem din clasament
     std::shared_ptr<Player> currentPlayer;
     std::unique_ptr<Game> game;
     std::unique_ptr<TetrisView> view;
@@ -49,6 +51,12 @@ int main()
                     appState = EAppState::REGISTER;
                     registerView.reset();
                 }
+                else if (startPage.getSelectedOption() == 2)   // NOU
+                {
+                    leaderboardView.refresh();
+                    leaderboardReturnState = EAppState::START_PAGE;
+                    appState = EAppState::LEADERBOARD;
+                }
             }
 
             if (IsKeyPressed(KEY_ESCAPE))
@@ -57,10 +65,11 @@ int main()
             }
 
             startPage.draw();
-        }else if (appState == EAppState::LOGIN)
+        }
+        else if (appState == EAppState::LOGIN)
         {
             loginView.handleInput();
-            currentPlayer = loginView.attemptLogin(); // <--- AICI era getLoggedInPlayer()
+            currentPlayer = loginView.attemptLogin();
 
             if (currentPlayer)
             {
@@ -93,7 +102,7 @@ int main()
         {
             if (IsKeyPressed(KEY_ESCAPE))
             {
-                appState = EAppState::GAME;
+                appState = leaderboardReturnState;   // MODIFICAT: nu mai merge mereu in GAME
             }
 
             leaderboardView.draw();
@@ -120,6 +129,7 @@ int main()
             if (IsKeyPressed(KEY_L))
             {
                 leaderboardView.refresh();
+                leaderboardReturnState = EAppState::GAME;   // NOU
                 appState = EAppState::LEADERBOARD;
             }
 

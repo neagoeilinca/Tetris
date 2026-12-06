@@ -45,6 +45,14 @@ void StartPage::draw() const
     {
         DrawText("> Press ENTER <", centerX - 100, centerY + 100, 20, YELLOW);
     }
+    // Leaderboard option
+    Color leaderboardColor = selectedOption == 2 ? YELLOW : LIGHTGRAY;
+    DrawText("Leaderboard", centerX - 120, centerY + 140, 40, leaderboardColor);
+    if (selectedOption == 2)
+    {
+        DrawText("> Press ENTER <", centerX - 100, centerY + 180, 20, YELLOW);
+    }
+
     DrawText("Press ESC to Quit", centerX - 120, centerY + 250, 20, DARKGRAY);
 
     EndDrawing();

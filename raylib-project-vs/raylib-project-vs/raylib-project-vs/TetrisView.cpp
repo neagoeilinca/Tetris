@@ -209,7 +209,7 @@ void TetrisView::drawSidePanel() const
     DrawText("P         - Pause / Resume", panelX, 390, 20, RAYWHITE);
     DrawText("N         - New game", panelX, 415, 20, RAYWHITE);
     DrawText("L         - Leaderboard", panelX, 440, 20, RAYWHITE);
-    DrawText("Esc       - Logout", panelX, 465, 20, RAYWHITE);
+    DrawText("Esc       - Close game", panelX, 465, 20, RAYWHITE);
 }
 
 void TetrisView::drawOverlay(const char* title, const char* subtitle) const
