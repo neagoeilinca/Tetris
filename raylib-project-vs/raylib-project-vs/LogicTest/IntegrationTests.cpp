@@ -1,4 +1,7 @@
 #include "GameTestFixture.h"
+#include "IAuthenticationService.h"
+#include "ILeaderboardService.h"
+#include "IPlayerRepository.h"
 #include "PlayerManager.h"
 
 #include <cstdio>
@@ -38,6 +41,15 @@ protected:
         createGameWithPlayerAndPieces(currentPlayer, pieces);
         game->startNewGame();
     }
+
+    // Joaca un joc in care jucatorul elimina 4 linii deodata (800 de puncte)
+    void playFourLineClear()
+    {
+        for (int column = 0; column < 10; column++)
+        {
+            dropVerticalIPieceInColumn(column);
+        }
+    }
 };
 
 TEST_F(IntegrationTest, RegisteredPlayerPlaysAndTheHighScoreSurvivesARestart)
@@ -50,7 +62,7 @@ TEST_F(IntegrationTest, RegisteredPlayerPlaysAndTheHighScoreSurvivesARestart)
         clearBottomRow();
         ASSERT_EQ(100, game->getScore());
 
-        manager.savePlayer(currentPlayer);
+        manager.save(currentPlayer);
     }
 
     // "Repornim aplicatia": un manager nou citeste fisierul
@@ -71,19 +83,16 @@ TEST_F(IntegrationTest, LeaderboardRanksPlayersByTheirBestGame)
     // Ana elimina o linie
     loginAndStartGame(manager, "Ana", { I, I, O });
     clearBottomRow();
-    manager.savePlayer(currentPlayer);
+    manager.save(currentPlayer);
 
     // Bob elimina patru linii deodata
     loginAndStartGame(manager, "Bob", { I });
-    for (int column = 0; column < 10; column++)
-    {
-        dropVerticalIPieceInColumn(column);
-    }
-    manager.savePlayer(currentPlayer);
+    playFourLineClear();
+    manager.save(currentPlayer);
 
     // Cara nu joaca deloc
 
-    auto top = manager.getTopPlayers();
+    auto top = manager.getTopPlayers(10);
 
     ASSERT_EQ(3u, top.size());
     EXPECT_EQ("Bob", top[0].first);
@@ -102,17 +111,14 @@ TEST_F(IntegrationTest, AWorseGameDoesNotLowerTheSavedHighScore)
 
         // Prima sesiune: 800 de puncte
         loginAndStartGame(manager, "Bob", { I });
-        for (int column = 0; column < 10; column++)
-        {
-            dropVerticalIPieceInColumn(column);
-        }
-        manager.savePlayer(currentPlayer);
+        playFourLineClear();
+        manager.save(currentPlayer);
 
         // A doua sesiune: doar 100 de puncte
         loginAndStartGame(manager, "Bob", { I, I, O });
         clearBottomRow();
         ASSERT_EQ(100, game->getScore());
-        manager.savePlayer(currentPlayer);
+        manager.save(currentPlayer);
     }
 
     PlayerManager restartedManager(playersFile);
@@ -120,6 +126,44 @@ TEST_F(IntegrationTest, AWorseGameDoesNotLowerTheSavedHighScore)
 
     ASSERT_TRUE(player != nullptr);
     EXPECT_EQ(800, player->getHighScore());
+}
+
+TEST_F(IntegrationTest, UiFlow_RegisterLoginPlaySaveAndShowLeaderboard_UsingOnlyInterfaces)
+{
+    PlayerManager manager(playersFile);
+
+    // Exact ce vede UI-ul: doar interfetele
+    IAuthenticationService& authentication = manager;
+    IPlayerRepository& repository = manager;
+    ILeaderboardService& leaderboard = manager;
+
+    // Ecranul Register
+    ASSERT_TRUE(authentication.registerPlayer("Ana", "pass"));
+    EXPECT_FALSE(authentication.registerPlayer("Ana", "pass"));
+
+    // Ecranul Login: parola gresita, apoi cea corecta
+    EXPECT_TRUE(authentication.login("Ana", "wrong") == nullptr);
+    currentPlayer = authentication.login("Ana", "pass");
+    ASSERT_TRUE(currentPlayer != nullptr);
+
+    // Ecranul de joc
+    createGameWithPlayerAndPieces(currentPlayer, { I, I, O });
+    game->startNewGame();
+    clearBottomRow();
+    ASSERT_EQ(100, game->getScore());
+
+    // Pana la salvare, clasamentul inca nu stie de scor
+    auto beforeSave = leaderboard.getTopPlayers(10);
+    ASSERT_EQ(1u, beforeSave.size());
+    EXPECT_EQ(0, beforeSave[0].second);
+
+    repository.save(currentPlayer);
+
+    // Ecranul Leaderboard
+    auto afterSave = leaderboard.getTopPlayers(10);
+    ASSERT_EQ(1u, afterSave.size());
+    EXPECT_EQ("Ana", afterSave[0].first);
+    EXPECT_EQ(100, afterSave[0].second);
 }
 
 // ---------------------------------------------------------------
@@ -192,7 +236,7 @@ namespace
         if (game.getStatus() == RUNNING)
         {
             // Pe tabla sunt mereu cele 4 celule ale piesei curente, plus celulele fixate.
-            // Celulele fixate sunt multiplu de 4 minus multiplu de 10, deci numar par.
+            // Celulele fixate sunt 4 * piese - 10 * linii, deci un numar par.
             const int filled = countFilledCells(game);
 
             if (filled < 4 || (filled - 4) % 2 != 0)

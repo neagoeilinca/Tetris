@@ -5,6 +5,9 @@
 #include <memory>
 #include <string>
 
+#include "IAuthenticationService.h"
+#include "ILeaderboardService.h"
+#include "IPlayerRepository.h"
 #include "PlayerManager.h"
 
 class PlayerManagerTest : public ::testing::Test
@@ -31,7 +34,7 @@ protected:
         ASSERT_TRUE(player != nullptr);
 
         player->setHighScore(highScore);
-        manager.savePlayer(player);
+        manager.save(player);
     }
 };
 
@@ -43,7 +46,7 @@ TEST_F(PlayerManagerTest, NewManager_WithMissingFile_HasNoPlayers)
 {
     PlayerManager manager(playersFile);
 
-    EXPECT_TRUE(manager.getTopPlayers().empty());
+    EXPECT_TRUE(manager.getTopPlayers(10).empty());
     EXPECT_TRUE(manager.login("Ana", "secret") == nullptr);
 }
 
@@ -132,7 +135,7 @@ TEST_F(PlayerManagerTest, Login_ReturnsACopy_ChangesAreNotStoredUntilSaved)
 
     std::shared_ptr<Player> firstLogin = manager.login("Ana", "secret");
     ASSERT_TRUE(firstLogin != nullptr);
-    firstLogin->setHighScore(999); // fara savePlayer
+    firstLogin->setHighScore(999); // fara save
 
     std::shared_ptr<Player> secondLogin = manager.login("Ana", "secret");
 
@@ -144,7 +147,7 @@ TEST_F(PlayerManagerTest, Login_ReturnsACopy_ChangesAreNotStoredUntilSaved)
 // Salvare si incarcare
 // ---------------------------------------------------------------
 
-TEST_F(PlayerManagerTest, SavePlayer_PersistsTheHighScoreInTheFile)
+TEST_F(PlayerManagerTest, Save_PersistsTheHighScoreInTheFile)
 {
     {
         PlayerManager manager(playersFile);
@@ -158,7 +161,7 @@ TEST_F(PlayerManagerTest, SavePlayer_PersistsTheHighScoreInTheFile)
     EXPECT_EQ(450, player->getHighScore());
 }
 
-TEST_F(PlayerManagerTest, SavePlayer_DoesNotAffectOtherPlayers)
+TEST_F(PlayerManagerTest, Save_DoesNotAffectOtherPlayers)
 {
     PlayerManager manager(playersFile);
     registerWithHighScore(manager, "Ana", 450);
@@ -166,14 +169,14 @@ TEST_F(PlayerManagerTest, SavePlayer_DoesNotAffectOtherPlayers)
 
     std::shared_ptr<Player> ana = manager.login("Ana", "pass");
     ana->setHighScore(700);
-    manager.savePlayer(ana);
+    manager.save(ana);
 
     std::shared_ptr<Player> bob = manager.login("Bob", "pass");
     ASSERT_TRUE(bob != nullptr);
     EXPECT_EQ(100, bob->getHighScore());
 }
 
-TEST_F(PlayerManagerTest, SavePlayer_KeepsThePassword)
+TEST_F(PlayerManagerTest, Save_KeepsThePassword)
 {
     PlayerManager manager(playersFile);
     registerWithHighScore(manager, "Ana", 450);
@@ -182,14 +185,14 @@ TEST_F(PlayerManagerTest, SavePlayer_KeepsThePassword)
     EXPECT_TRUE(manager.login("Ana", "wrong") == nullptr);
 }
 
-TEST_F(PlayerManagerTest, SavePlayer_NullPlayer_DoesNothing)
+TEST_F(PlayerManagerTest, Save_NullPlayer_DoesNothing)
 {
     PlayerManager manager(playersFile);
     registerWithHighScore(manager, "Ana", 450);
 
-    manager.savePlayer(nullptr);
+    manager.save(nullptr);
 
-    EXPECT_EQ(1u, manager.getTopPlayers().size());
+    EXPECT_EQ(1u, manager.getTopPlayers(10).size());
 }
 
 TEST_F(PlayerManagerTest, Constructor_LoadsPlayersFromAnExistingFile)
@@ -216,7 +219,7 @@ TEST_F(PlayerManagerTest, GetTopPlayers_SortsByHighScoreDescending)
     registerWithHighScore(manager, "Bob", 900);
     registerWithHighScore(manager, "Cara", 600);
 
-    auto top = manager.getTopPlayers();
+    auto top = manager.getTopPlayers(10);
 
     ASSERT_EQ(3u, top.size());
     EXPECT_EQ("Bob", top[0].first);
@@ -257,7 +260,7 @@ TEST_F(PlayerManagerTest, GetTopPlayers_CountZero_ReturnsNothing)
     EXPECT_TRUE(manager.getTopPlayers(0).empty());
 }
 
-TEST_F(PlayerManagerTest, GetTopPlayers_DefaultLimitIsTen)
+TEST_F(PlayerManagerTest, GetTopPlayers_LimitOfTen_ReturnsTheBestTen)
 {
     PlayerManager manager(playersFile);
     for (int i = 0; i < 12; i++)
@@ -265,7 +268,7 @@ TEST_F(PlayerManagerTest, GetTopPlayers_DefaultLimitIsTen)
         registerWithHighScore(manager, "player" + std::to_string(i), (i + 1) * 10);
     }
 
-    auto top = manager.getTopPlayers();
+    auto top = manager.getTopPlayers(10);
 
     ASSERT_EQ(10u, top.size());
     EXPECT_EQ("player11", top.front().first);
@@ -279,9 +282,64 @@ TEST_F(PlayerManagerTest, GetTopPlayers_NewlyRegisteredPlayerHasZeroScore)
     PlayerManager manager(playersFile);
     ASSERT_TRUE(manager.registerPlayer("Ana", "secret"));
 
-    auto top = manager.getTopPlayers();
+    auto top = manager.getTopPlayers(10);
 
     ASSERT_EQ(1u, top.size());
     EXPECT_EQ("Ana", top[0].first);
     EXPECT_EQ(0, top[0].second);
+}
+
+// ---------------------------------------------------------------
+// PlayerManager folosit prin interfetele din API (cum face UI-ul)
+// ---------------------------------------------------------------
+
+TEST_F(PlayerManagerTest, AsAuthenticationService_RegistersAndLogsInPlayers)
+{
+    PlayerManager manager(playersFile);
+    IAuthenticationService& authentication = manager;
+
+    EXPECT_TRUE(authentication.registerPlayer("Ana", "secret"));
+    EXPECT_FALSE(authentication.registerPlayer("Ana", "secret"));
+
+    std::shared_ptr<Player> player = authentication.login("Ana", "secret");
+    ASSERT_TRUE(player != nullptr);
+    EXPECT_EQ("Ana", player->getName());
+
+    EXPECT_TRUE(authentication.login("Ana", "wrong") == nullptr);
+    EXPECT_TRUE(authentication.login("Unknown", "secret") == nullptr);
+}
+
+TEST_F(PlayerManagerTest, AsPlayerRepository_SavesThePlayerInTheFile)
+{
+    {
+        PlayerManager manager(playersFile);
+        IPlayerRepository& repository = manager;
+
+        ASSERT_TRUE(manager.registerPlayer("Ana", "secret"));
+        std::shared_ptr<Player> player = manager.login("Ana", "secret");
+        ASSERT_TRUE(player != nullptr);
+
+        player->setHighScore(640);
+        repository.save(player);
+    }
+
+    PlayerManager reloadedManager(playersFile);
+    std::shared_ptr<Player> player = reloadedManager.login("Ana", "secret");
+
+    ASSERT_TRUE(player != nullptr);
+    EXPECT_EQ(640, player->getHighScore());
+}
+
+TEST_F(PlayerManagerTest, AsLeaderboardService_ReturnsTheBestPlayersFirst)
+{
+    PlayerManager manager(playersFile);
+    registerWithHighScore(manager, "Ana", 200);
+    registerWithHighScore(manager, "Bob", 800);
+
+    ILeaderboardService& leaderboard = manager;
+    auto top = leaderboard.getTopPlayers(1);
+
+    ASSERT_EQ(1u, top.size());
+    EXPECT_EQ("Bob", top[0].first);
+    EXPECT_EQ(800, top[0].second);
 }
