@@ -68,7 +68,7 @@ void Piece::rotate()
         row.fill(EMPTY);
     }
 
-    // Rotire la 90 de grade in sensul acelor de ceasornic
+   
     for (int row = 0; row < 4; row++)
     {
         for (int col = 0; col < 4; col++)

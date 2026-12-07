@@ -16,14 +16,13 @@ class GameTest : public ::testing::Test
 protected:
     std::unique_ptr<Game> game;
 
-    // Creeaza un joc care primeste piesele in ordinea data, ciclic.
-    // Exemplu: {I, O} => I, O, I, O, ...
+   
     void createGameWithPieces(const std::vector<EPieceType>& pieces)
     {
         game = std::make_unique<Game>(nullptr, createGenerator(pieces));
     }
 
-    // Acelasi lucru, dar jocul este asociat unui jucator (pentru scorul maxim)
+    
     void createGameWithPlayerAndPieces(std::shared_ptr<Player> player,
         const std::vector<EPieceType>& pieces)
     {
@@ -38,7 +37,7 @@ protected:
         }
     }
 
-    // Valoare negativa = stanga, pozitiva = dreapta
+   
     void moveHorizontally(int columns)
     {
         if (columns < 0)
@@ -57,8 +56,7 @@ protected:
         game->hardDrop();
     }
 
-    // Necesita secventa de piese {I, I, O}: doua I orizontale (coloanele 0-3 si 4-7)
-    // si un O (coloanele 8-9) completeaza linia de jos => 1 linie eliminata.
+    
     void clearBottomRow()
     {
         moveHorizontallyThenHardDrop(-3);
@@ -66,8 +64,7 @@ protected:
         moveHorizontallyThenHardDrop(4);
     }
 
-    // Necesita piese de tip I. Roteste piesa (devine verticala, pe a treia coloana
-    // a formei), o duce pe coloana ceruta si o lasa sa cada.
+   
     void dropVerticalIPieceInColumn(int column)
     {
         game->rotate();
@@ -75,8 +72,7 @@ protected:
         game->hardDrop();
     }
 
-    // Necesita piese de tip I. Dupa 19 piese asezate una peste alta,
-    // piesa noua nu mai are loc la aparitie => GAME_OVER.
+  
     void stackPiecesUntilGameOver()
     {
         for (int i = 0; i < 19; i++)

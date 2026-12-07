@@ -5,9 +5,7 @@
 
 namespace
 {
-    // Umple complet un rand folosind trei piese I orizontale
-    // (coloanele 0-3, 4-7 si 8-9; celulele din afara tablei sunt ignorate).
-    // Piesa I are celulele pe al doilea rand al formei, deci y = row - 1.
+   
     void fillRow(Board& board, int row)
     {
         board.mergePiece(Piece(I, 0, row - 1));
@@ -101,7 +99,7 @@ TEST(BoardTests, CheckCollision_Ceiling)
 TEST(BoardTests, CheckCollision_WithOccupiedCells)
 {
     Board board;
-    board.mergePiece(Piece(I, 0, 18)); // ocupa randul 19, coloanele 0-3
+    board.mergePiece(Piece(I, 0, 18)); 
 
     Piece piece(I, 0, 0);
 
@@ -128,7 +126,7 @@ TEST(BoardTests, MergePiece_IgnoresCellsOutsideTheBoard)
 {
     Board board;
 
-    board.mergePiece(Piece(I, 8, 18)); // coloanele 10 si 11 nu exista
+    board.mergePiece(Piece(I, 8, 18)); 
 
     EXPECT_EQ(I, board.getGrid()[19][8]);
     EXPECT_EQ(I, board.getGrid()[19][9]);
@@ -156,7 +154,7 @@ TEST(BoardTests, ClearLines_IncompleteRow_IsNotCleared)
 {
     Board board;
     board.mergePiece(Piece(I, 0, 18));
-    board.mergePiece(Piece(I, 4, 18)); // randul 19 are doar coloanele 0-7
+    board.mergePiece(Piece(I, 4, 18)); 
 
     EXPECT_EQ(0, board.clearLines());
     EXPECT_EQ(8, countFilledCells(board));
@@ -175,7 +173,7 @@ TEST(BoardTests, ClearLines_RowsAboveMoveDown)
 {
     Board board;
     fillRow(board, 19);
-    board.mergePiece(Piece(I, 0, 17)); // randul 18, coloanele 0-3
+    board.mergePiece(Piece(I, 0, 17)); 
 
     EXPECT_EQ(1, board.clearLines());
 
@@ -192,13 +190,13 @@ TEST(BoardTests, ClearLines_FullMiddleRow_OnlyRowsAboveMove)
 {
     Board board;
     fillRow(board, 10);
-    board.mergePiece(Piece(I, 0, 8));  // randul 9, deasupra liniei complete
-    board.mergePiece(Piece(I, 0, 10)); // randul 11, sub linia completa
+    board.mergePiece(Piece(I, 0, 8)); 
+    board.mergePiece(Piece(I, 0, 10)); 
 
     EXPECT_EQ(1, board.clearLines());
 
-    EXPECT_EQ(I, board.getGrid()[11][0]); // randul de jos ramane pe loc
-    EXPECT_EQ(I, board.getGrid()[10][0]); // randul de sus a coborat
+    EXPECT_EQ(I, board.getGrid()[11][0]); 
+    EXPECT_EQ(I, board.getGrid()[10][0]); 
     EXPECT_EQ(EMPTY, board.getGrid()[10][4]);
     EXPECT_TRUE(isRowEmpty(board, 9));
     EXPECT_EQ(8, countFilledCells(board));
@@ -219,7 +217,7 @@ TEST(BoardTests, ClearLines_TwoSeparatedFullRows_ReturnsTwo)
     Board board;
     fillRow(board, 19);
     fillRow(board, 17);
-    board.mergePiece(Piece(I, 0, 17)); // randul 18 (incomplet) intre ele
+    board.mergePiece(Piece(I, 0, 17)); 
 
     EXPECT_EQ(2, board.clearLines());
 

@@ -25,7 +25,7 @@ bool Board::checkCollision(const Piece& piece, int x, int y) const
         {
             EPieceType cell = piece.getCell(row, col);
 
-            // Ignoram celulele goale ale piesei
+            
             if (cell == EMPTY)
             {
                 continue;
@@ -34,14 +34,14 @@ bool Board::checkCollision(const Piece& piece, int x, int y) const
             int boardX = x + col;
             int boardY = y + row;
 
-            // Verificam marginile tablei
+           
             if (boardX < 0 || boardX >= 10 ||
                 boardY < 0 || boardY >= 20)
             {
                 return true;
             }
 
-            // Verificam daca celula este deja ocupata
+           
             if (grid[boardY][boardX] != EMPTY)
             {
                 return true;
@@ -81,7 +81,7 @@ int Board::clearLines()
 {
     int clearedLines = 0;
 
-    // Parcurgem tabla de jos in sus
+   
     for (int row = 19; row >= 0; row--)
     {
         bool fullLine = true;
@@ -99,7 +99,7 @@ int Board::clearLines()
         {
             clearedLines++;
 
-            // Mutam toate liniile de deasupra cu un rand in jos
+           
             for (int moveRow = row; moveRow > 0; moveRow--)
             {
                 for (int col = 0; col < 10; col++)
@@ -108,13 +108,13 @@ int Board::clearLines()
                 }
             }
 
-            // Prima linie devine goala
+           
             for (int col = 0; col < 10; col++)
             {
                 grid[0][col] = EMPTY;
             }
 
-            // Verificam din nou acelasi rand
+           
             row++;
         }
     }

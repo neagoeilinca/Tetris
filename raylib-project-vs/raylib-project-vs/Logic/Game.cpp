@@ -4,7 +4,7 @@
 
 #include <utility>
 
-    // Punctaj in functie de numarul de linii eliminate simultan
+   
     int calculateScore(int clearedLines)
     {
         switch (clearedLines)
@@ -46,7 +46,7 @@ void Game::spawnNewPiece()
 {
     current_piece = generateNextPiece();
 
-    // Daca piesa noua nu poate fi pozitionata, jocul s-a terminat
+    
     if (board.checkCollision(current_piece, current_piece.getX(), current_piece.getY()))
     {
         status = GAME_OVER;
@@ -81,7 +81,7 @@ void Game::rotate()
         return;
     }
 
-    // Lucram pe o copie pentru a nu pierde forma initiala
+   
     Piece rotatedPiece = current_piece;
     rotatedPiece.rotate();
 
@@ -142,7 +142,7 @@ void Game::move(EDirection direction)
     }
     else if (direction == DOWN)
     {
-        // Piesa nu mai poate cobori: o fixam pe tabla
+       
         lockCurrentPiece();
     }
 }
@@ -179,7 +179,6 @@ void Game::registerObserver(IGameListener* listener)
         return;
     }
 
-    // Nu inregistram acelasi observer de doua ori
     for (IGameListener* existing : listeners)
     {
         if (existing == listener)
@@ -233,7 +232,7 @@ EPieceType Game::getCellType(int row, int column) const
         return EMPTY;
     }
 
-    // Piesa curenta are prioritate fata de continutul tablei
+   
     const EPieceType pieceCell = current_piece.getCell(
         row - current_piece.getY(),
         column - current_piece.getX());

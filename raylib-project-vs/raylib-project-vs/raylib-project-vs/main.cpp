@@ -22,7 +22,7 @@ int main()
     PlayerManager playerManager("players.json");
 
     EAppState appState = EAppState::START_PAGE;
-    EAppState leaderboardReturnState = EAppState::START_PAGE;  // NOU: ecranul la care ne intoarcem din clasament
+    EAppState leaderboardReturnState = EAppState::START_PAGE;  
     std::shared_ptr<Player> currentPlayer;
     std::unique_ptr<Game> game;
     std::unique_ptr<TetrisView> view;
@@ -51,7 +51,7 @@ int main()
                     appState = EAppState::REGISTER;
                     registerView.reset();
                 }
-                else if (startPage.getSelectedOption() == 2)   // NOU
+                else if (startPage.getSelectedOption() == 2)   
                 {
                     leaderboardView.refresh();
                     leaderboardReturnState = EAppState::START_PAGE;
@@ -102,7 +102,7 @@ int main()
         {
             if (IsKeyPressed(KEY_ESCAPE))
             {
-                appState = leaderboardReturnState;   // MODIFICAT: nu mai merge mereu in GAME
+                appState = leaderboardReturnState;   
             }
 
             leaderboardView.draw();
@@ -129,7 +129,7 @@ int main()
             if (IsKeyPressed(KEY_L))
             {
                 leaderboardView.refresh();
-                leaderboardReturnState = EAppState::GAME;   // NOU
+                leaderboardReturnState = EAppState::GAME;   
                 appState = EAppState::LEADERBOARD;
             }
 

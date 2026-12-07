@@ -30,7 +30,7 @@ void StartPage::draw() const
 
     DrawText("TETRIS", centerX - 100, centerY - 150, 80, RAYWHITE);
 
-    // Login option
+    
     Color loginColor = selectedOption == 0 ? YELLOW : LIGHTGRAY;
     DrawText("Login", centerX - 50, centerY - 20, 40, loginColor);
     if (selectedOption == 0)
@@ -38,14 +38,14 @@ void StartPage::draw() const
         DrawText("> Press ENTER <", centerX - 100, centerY + 20, 20, YELLOW);
     }
 
-    // Register option
+    
     Color registerColor = selectedOption == 1 ? YELLOW : LIGHTGRAY;
     DrawText("Register", centerX - 80, centerY + 60, 40, registerColor);
     if (selectedOption == 1)
     {
         DrawText("> Press ENTER <", centerX - 100, centerY + 100, 20, YELLOW);
     }
-    // Leaderboard option
+    
     Color leaderboardColor = selectedOption == 2 ? YELLOW : LIGHTGRAY;
     DrawText("Leaderboard", centerX - 120, centerY + 140, 40, leaderboardColor);
     if (selectedOption == 2)

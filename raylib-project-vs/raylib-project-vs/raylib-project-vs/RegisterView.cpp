@@ -102,7 +102,7 @@ void RegisterView::draw() const
 
     DrawText("REGISTER", centerX - 90, centerY - 120, 40, RAYWHITE);
 
-    // Username input
+    
     DrawText("Username:", centerX - 150, centerY - 60, 20, LIGHTGRAY);
     Color usernameBoxColor = inputStep == 0 ? Color{ 100, 100, 150, 255 } : Color{ 50, 50, 70, 255 };
     DrawRectangle(centerX - 150, centerY - 30, 300, 40, usernameBoxColor);
@@ -113,7 +113,7 @@ void RegisterView::draw() const
         DrawText("_", centerX - 140 + MeasureText(username.c_str(), 20), centerY - 22, 20, YELLOW);
     }
 
-    // Password input
+    
     DrawText("Password:", centerX - 150, centerY + 20, 20, LIGHTGRAY);
     Color passwordBoxColor = inputStep == 1 ? Color{ 100, 100, 150, 255 } : Color{ 50, 50, 70, 255 };
     DrawRectangle(centerX - 150, centerY + 50, 300, 40, passwordBoxColor);
@@ -125,7 +125,7 @@ void RegisterView::draw() const
         DrawText("_", centerX - 140 + MeasureText(maskedPassword.c_str(), 20), centerY + 58, 20, YELLOW);
     }
 
-    // Confirm Password input
+    
     DrawText("Confirm Password:", centerX - 150, centerY + 100, 20, LIGHTGRAY);
     Color confirmBoxColor = inputStep == 2 ? Color{ 100, 100, 150, 255 } : Color{ 50, 50, 70, 255 };
     DrawRectangle(centerX - 150, centerY + 130, 300, 40, confirmBoxColor);

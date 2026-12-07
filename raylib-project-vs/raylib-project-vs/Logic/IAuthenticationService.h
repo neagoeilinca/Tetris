@@ -5,7 +5,7 @@
 
 class Player;
 
-// Part of Game Logic API
+
 class IAuthenticationService
 {
 public:

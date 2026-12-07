@@ -12,7 +12,7 @@ private:
     std::string confirmPassword;
     std::string errorMessage;
     std::string successMessage;
-    int inputStep = 0;  // 0 = username, 1 = password, 2 = confirm
+    int inputStep = 0;  
     IAuthenticationService& authService;
 
 public:

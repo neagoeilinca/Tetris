@@ -11,7 +11,7 @@ using ::testing::StrictMock;
 class GameObserverTest : public GameTest
 {
 protected:
-    // NiceMock: apelurile pentru care nu am scris EXPECT_CALL sunt ignorate
+   
     NiceMock<MockGameListener> listener;
 
     void SetUp() override
@@ -44,7 +44,7 @@ TEST_F(GameObserverTest, SuccessfulMove_NotifiesBoardChanged)
 TEST_F(GameObserverTest, BlockedMove_DoesNotNotify)
 {
     game->startNewGame();
-    moveTimes(LEFT, 3); // piesa ajunge la peretele stang
+    moveTimes(LEFT, 3); 
     game->registerObserver(&listener);
 
     EXPECT_CALL(listener, onBoardChanged()).Times(0);
@@ -91,8 +91,7 @@ TEST_F(GameObserverTest, ClearingALine_NotifiesTheNewScore)
     createGameWithPieces({ I, I, O });
     game->registerObserver(&listener);
 
-    // Prima expectatie accepta orice scor; a doua (declarata ulterior,
-    // deci verificata prima) cere ca scorul 100 sa fie anuntat.
+    
     EXPECT_CALL(listener, onScoreChanged(_)).Times(AnyNumber());
     EXPECT_CALL(listener, onScoreChanged(100)).Times(AtLeast(1));
 
@@ -113,7 +112,7 @@ TEST_F(GameObserverTest, GameOver_NotifiesGameOverStatus)
 
 TEST_F(GameObserverTest, UnregisteredObserver_IsNoLongerNotified)
 {
-    StrictMock<MockGameListener> strictListener; // orice apel nedeclarat = eroare
+    StrictMock<MockGameListener> strictListener; 
     game->registerObserver(&strictListener);
     game->unregisterObserver(&strictListener);
 

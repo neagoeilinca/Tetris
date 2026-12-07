@@ -47,7 +47,7 @@ void LoginView::handleInput()
         }
         else if (inputStep == 1)
         {
-            loginSubmitted = true; // Abia acum permitem attemptLogin() să ruleze
+            loginSubmitted = true; 
         }
     }
 }
@@ -89,7 +89,7 @@ void LoginView::draw() const
 
     DrawText("LOGIN", centerX - 65, centerY - 120, 40, RAYWHITE);
 
-    // Username input
+    
     DrawText("Username:", centerX - 150, centerY - 60, 20, LIGHTGRAY);
     Color usernameBoxColor = inputStep == 0 ? Color{ 100, 100, 150, 255 } : Color{ 50, 50, 70, 255 };
     DrawRectangle(centerX - 150, centerY - 30, 300, 40, usernameBoxColor);
@@ -100,7 +100,7 @@ void LoginView::draw() const
         DrawText("_", centerX - 140 + MeasureText(username.c_str(), 20), centerY - 22, 20, YELLOW);
     }
 
-    // Password input
+    
     DrawText("Password:", centerX - 150, centerY + 20, 20, LIGHTGRAY);
     Color passwordBoxColor = inputStep == 1 ? Color{ 100, 100, 150, 255 } : Color{ 50, 50, 70, 255 };
     DrawRectangle(centerX - 150, centerY + 50, 300, 40, passwordBoxColor);
@@ -112,7 +112,7 @@ void LoginView::draw() const
         DrawText("_", centerX - 140 + MeasureText(maskedPassword.c_str(), 20), centerY + 58, 20, YELLOW);
     }
 
-    // Error message
+    
     if (!errorMessage.empty())
     {
         DrawText(errorMessage.c_str(), centerX - 150, centerY + 115, 20, RED);

@@ -16,19 +16,19 @@ std::shared_ptr<Player> PlayerManager::login(const std::string& name, const std:
 
     if (it == players.end())
     {
-        return nullptr;  // Player not found
+        return nullptr; 
     }
 
     Player p = Player::fromJson(it->second);
 
     if (!p.verifyPassword(password))
     {
-        return nullptr;  // Wrong password
+        return nullptr; 
     }
 
-    // Store the player reference so we can update it later
+   
     auto playerPtr = std::make_shared<Player>(p);
-    // Update the map with the shared_ptr for future saves
+   
     players[name] = playerPtr->toJson();
 
     return playerPtr;
@@ -38,7 +38,7 @@ bool PlayerManager::registerPlayer(const std::string& name, const std::string& p
 {
     if (players.find(name) != players.end())
     {
-        return false;  // Player already exists
+        return false; 
     }
 
     Player newPlayer(name, password);
@@ -98,13 +98,13 @@ std::vector<std::pair<std::string, int>> PlayerManager::getTopPlayers(int count)
         topPlayers.push_back({ name, p.getHighScore() });
     }
 
-    // Sort by high score in descending order
+   
     std::sort(topPlayers.begin(), topPlayers.end(),
         [](const auto& a, const auto& b) {
             return a.second > b.second;
         });
 
-    // Return top N
+   
     if (topPlayers.size() > static_cast<size_t>(count))
     {
         topPlayers.resize(count);

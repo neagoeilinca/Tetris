@@ -25,7 +25,7 @@ protected:
         std::remove(playersFile.c_str());
     }
 
-    // Inregistreaza un jucator (parola "pass") si ii salveaza un scor maxim
+    
     void registerWithHighScore(PlayerManager& manager, const std::string& name, int highScore)
     {
         ASSERT_TRUE(manager.registerPlayer(name, "pass"));
@@ -38,9 +38,7 @@ protected:
     }
 };
 
-// ---------------------------------------------------------------
-// Inregistrare
-// ---------------------------------------------------------------
+
 
 TEST_F(PlayerManagerTest, NewManager_WithMissingFile_HasNoPlayers)
 {
@@ -88,9 +86,7 @@ TEST_F(PlayerManagerTest, RegisterPlayer_IsPersistedInTheFile)
     EXPECT_TRUE(reloadedManager.login("Ana", "secret") != nullptr);
 }
 
-// ---------------------------------------------------------------
-// Login
-// ---------------------------------------------------------------
+
 
 TEST_F(PlayerManagerTest, Login_CorrectCredentials_ReturnsThePlayer)
 {
@@ -135,7 +131,7 @@ TEST_F(PlayerManagerTest, Login_ReturnsACopy_ChangesAreNotStoredUntilSaved)
 
     std::shared_ptr<Player> firstLogin = manager.login("Ana", "secret");
     ASSERT_TRUE(firstLogin != nullptr);
-    firstLogin->setHighScore(999); // fara save
+    firstLogin->setHighScore(999); 
 
     std::shared_ptr<Player> secondLogin = manager.login("Ana", "secret");
 
@@ -143,9 +139,7 @@ TEST_F(PlayerManagerTest, Login_ReturnsACopy_ChangesAreNotStoredUntilSaved)
     EXPECT_EQ(0, secondLogin->getHighScore());
 }
 
-// ---------------------------------------------------------------
-// Salvare si incarcare
-// ---------------------------------------------------------------
+
 
 TEST_F(PlayerManagerTest, Save_PersistsTheHighScoreInTheFile)
 {
@@ -208,9 +202,7 @@ TEST_F(PlayerManagerTest, Constructor_LoadsPlayersFromAnExistingFile)
     EXPECT_EQ(42, player->getHighScore());
 }
 
-// ---------------------------------------------------------------
-// Clasament
-// ---------------------------------------------------------------
+
 
 TEST_F(PlayerManagerTest, GetTopPlayers_SortsByHighScoreDescending)
 {
@@ -289,9 +281,7 @@ TEST_F(PlayerManagerTest, GetTopPlayers_NewlyRegisteredPlayerHasZeroScore)
     EXPECT_EQ(0, top[0].second);
 }
 
-// ---------------------------------------------------------------
-// PlayerManager folosit prin interfetele din API (cum face UI-ul)
-// ---------------------------------------------------------------
+
 
 TEST_F(PlayerManagerTest, AsAuthenticationService_RegistersAndLogsInPlayers)
 {

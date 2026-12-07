@@ -39,7 +39,7 @@ void TetrisView::randomizePalette()
     std::shuffle(pieceColors.begin(), pieceColors.end(), rng);
 }
 
-// ---------------- IGameListener ----------------
+
 
 void TetrisView::onGameStatusChanged(EGameStatus newStatus)
 {
@@ -65,7 +65,7 @@ void TetrisView::onScoreChanged(int newScore)
     score = newScore;
 }
 
-// ---------------- Input / update ----------------
+
 
 void TetrisView::handleInput()
 {
@@ -132,7 +132,7 @@ void TetrisView::update(float deltaTime)
     }
 }
 
-// ---------------- Drawing ----------------
+
 
 void TetrisView::draw() const
 {

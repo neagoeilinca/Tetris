@@ -8,7 +8,7 @@
 #include <array>
 #include <vector>
 
-// Game UI (board + side panel + overlays). Observer of the game logic.
+
 class TetrisView : public IGameListener
 {
 private:
@@ -33,7 +33,7 @@ public:
     explicit TetrisView(IGameController& gameController);
     ~TetrisView() override;
 
-    // IGameListener
+    
     void onGameStatusChanged(EGameStatus newStatus) override;
     void onBoardChanged() override;
     void onScoreChanged(int newScore) override;

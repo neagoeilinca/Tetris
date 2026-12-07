@@ -2,10 +2,10 @@
 
 #include <memory>
 
-// Forward declaration
+
 class Player;
 
-// Part of the Game Logic API
+
 class IPlayerRepository
 {
 public:
